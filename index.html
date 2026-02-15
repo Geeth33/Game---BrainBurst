@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainBurst | Electrifying Math Challenge</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 20C35 20 25 30 25 45C25 60 35 70 50 80C65 70 75 60 75 45C75 30 65 20 50 20Z' fill='%238B5CF6'/><path d='M50 25C40 25 32 32 32 45C32 55 40 65 50 72C60 65 68 55 68 45C68 32 60 25 50 25Z' stroke='white' stroke-width='2' stroke-opacity='0.3'/></svg>">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --primary-light: #A78BFA;
+            --secondary: #3B82F6;
+            --success: #10B981;
+            --error: #EF4444;
+            --warning: #F59E0B;
+            --bg-dark: #0F172A;
+            --surface: rgba(30, 41, 59, 0.7);
+            --text-white: #F8FAFC;
+            --text-muted: #94A3B8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-gradient: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 4rem 0;
+            /* Increased vertical space */
+            background: radial-gradient(circle at top left, #1E1B4B, transparent),
+                radial-gradient(circle at bottom right, #0F172A, transparent),
+                #020617;
+        }
+
+        /* Particles/Glow Effect */
+        .bg-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            filter: blur(120px);
+            opacity: 0.15;
+            z-index: 0;
+            border-radius: 50%;
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from {
+                transform: translate(-20%, -20%);
+            }
+
+            to {
+                transform: translate(120%, 120%);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 95%;
+            max-width: 650px;
+            perspective: 1000px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Intro Screen Styling */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background: #020617;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1s;
+        }
+
+        #intro-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-logo {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .intro-brain {
+            filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.8));
+            animation: intro-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes intro-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+                filter: drop-shadow(0 0 40px rgba(139, 92, 246, 1));
+            }
+        }
+
+        .intro-text {
+            font-size: 3rem;
+            font-weight: 900;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(139, 92, 246, 0.5));
+            letter-spacing: -0.025em;
+            opacity: 0;
+            animation: text-appear 1.5s ease-out 0.5s forwards;
+        }
+
+        @keyframes text-appear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9);
+                filter: blur(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .loading-bar-container {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 2rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gradient);
+            animation: load 3s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+        }
+
+        @keyframes load {
+            0% {
+                width: 0%;
+            }
+
+            50% {
+                width: 70%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* Logo Styling */
+        .logo-container {
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .brain-icon {
+            width: 80px;
+            height: 80px;
+            filter: drop-shadow(0 0 15px rgba(139, 92, 246, 0.6));
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 15px rgba(139, 92, 246, 0.6));
+            }
+
+            50% {
+                transform: scale(1.05);
+                filter: drop-shadow(0 0 25px rgba(139, 92, 246, 0.9));
+            }
+        }
+
+        .logo-aura {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
+            z-index: -1;
+            animation: rotate-aura 10s linear infinite;
+        }
+
+        @keyframes rotate-aura {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.3));
+            line-height: 1;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            border-color: var(--primary-light);
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            border: none;
+            box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Game Header */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 99px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timer-ring {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) var(--timer-progress, 100%), transparent 0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .timer-ring::after {
+            content: attr(data-time);
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            background: var(--bg-dark);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* Game Content */
+        .problem-container {
+            padding: 2rem 0;
+            position: relative;
+        }
+
+        #problem-text {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .answer-input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.2rem;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            color: white;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+        }
+
+        /* Streak Counter */
+        .streak-container {
+            margin-top: 1rem;
+            height: 30px;
+        }
+
+        .streak-fire {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: linear-gradient(to right, #F59E0B, #EF4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 1.2rem;
+            animation: bounce 0.5s ease infinite alternate;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .streak-fire.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0) scale(1.1);
+            }
+
+            to {
+                transform: translateY(-5px) scale(1.2);
+            }
+        }
+
+        /* Feedback UI */
+        .feedback-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            pointer-events: none;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .feedback-correct {
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, transparent 70%);
+        }
+
+        .feedback-wrong {
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 70%);
+        }
+
+        /* End Screen Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            border-radius: 16px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Shake animation */
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36, .07, .19, .97) both;
+        }
+
+        @keyframes shake {
+
+            10%,
+            90% {
+                transform: translate3d(-1px, 0, 0);
+            }
+
+            20%,
+            80% {
+                transform: translate3d(2px, 0, 0);
+            }
+
+            30%,
+            50%,
+            70% {
+                transform: translate3d(-4px, 0, 0);
+            }
+
+            40%,
+            60% {
+                transform: translate3d(4px, 0, 0);
+            }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Accessibility/Mobile */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            #problem-text {
+                font-size: 3rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Developer Footer Styling */
+        .footer {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .dev-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 0;
+            background: none;
+            backdrop-filter: none;
+            border: none;
+        }
+
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dev-text {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .dev-name {
+            color: var(--text-white);
+            font-weight: 700;
+        }
+
+        .copyright {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-glow" style="top: 10%; left: 10%;"></div>
+    <div class="bg-glow" style="bottom: 10%; right: 10%; animation-delay: -5s;"></div>
+
+    <div id="intro-screen">
+        <div class="intro-logo">
+            <svg class="intro-brain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 20C35 20 25 30 25 45C25 60 35 70 50 80C65 70 75 60 75 45C75 30 65 20 50 20Z"
+                    fill="url(#intro-brain-grad)" />
+                <path d="M50 25C40 25 32 32 32 45C32 55 40 65 50 72C60 65 68 55 68 45C68 32 60 25 50 25Z" stroke="white"
+                    stroke-width="2" stroke-opacity="0.3" />
+                <defs>
+                    <linearGradient id="intro-brain-grad" x1="50" y1="20" x2="50" y2="80"
+                        gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#8B5CF6" />
+                        <stop offset="1" stop-color="#3B82F6" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <div class="intro-text">BrainBurst</div>
+        <div class="loading-bar-container">
+            <div class="loading-bar"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card" id="game-card">
+            <!-- Feedback Overlay -->
+            <div id="feedback-correct" class="feedback-overlay feedback-correct"></div>
+            <div id="feedback-wrong" class="feedback-overlay feedback-wrong"></div>
+
+            <!-- Start Screen -->
+            <div id="start-screen" class="screen active">
+                <div class="logo-container floating">
+                    <div class="logo-aura"></div>
+                    <svg class="brain-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 20C35 20 25 30 25 45C25 60 35 70 50 80C65 70 75 60 75 45C75 30 65 20 50 20Z"
+                            fill="url(#brain-grad)" />
+                        <path d="M50 25C40 25 32 32 32 45C32 55 40 65 50 72C60 65 68 55 68 45C68 32 60 25 50 25Z"
+                            stroke="white" stroke-width="2" stroke-opacity="0.3" />
+                        <!-- Circuit patterns inside brain -->
+                        <path d="M35 45H65M50 25V72M40 35L60 55M60 35L40 55" stroke="white" stroke-width="1.5"
+                            stroke-opacity="0.2" />
+                        <defs>
+                            <linearGradient id="brain-grad" x1="50" y1="20" x2="50" y2="80"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#8B5CF6" />
+                                <stop offset="1" stop-color="#3B82F6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <h1>BrainBurst</h1>
+                    <p class="subtitle">Ignite your mental circuits</p>
+                </div>
+
+                <div class="btn-group">
+                    <p style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600; margin-bottom: -0.5rem;">
+                        CHOOSE DIFFICULTY</p>
+                    <button class="btn" onclick="game.start('easy')">Easy (1-10)</button>
+                    <button class="btn" onclick="game.start('medium')">Medium (1-50)</button>
+                    <button class="btn" onclick="game.start('hard')">Hard (1-100)</button>
+                </div>
+
+                <div id="high-score-display" style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+                    Best: <span id="best-score" style="color: white; font-weight: 700;">0</span>
+                </div>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="game-screen" class="screen">
+                <div class="game-header">
+                    <div class="stat-badge">
+                        <span style="color: var(--primary);">Points</span>
+                        <span id="current-score">0</span>
+                    </div>
+                    <div id="timer-display" class="timer-ring" data-time="60"></div>
+                </div>
+
+                <div class="problem-container">
+                    <div id="problem-text">5 + 7</div>
+                    <input type="number" id="answer-input" class="answer-input" placeholder="?" autocomplete="off"
+                        inputmode="numeric">
+                </div>
+
+                <div class="streak-container">
+                    <div id="streak-fire" class="streak-fire">
+                        🔥 <span id="streak-count">0</span> STREAK!
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button id="back-btn" class="icon-btn" title="Back to Home" onclick="game.confirmBack()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5M12 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <button id="pause-btn" class="icon-btn" title="Pause Game">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="6" y="4" width="4" height="16"></rect>
+                            <rect x="14" y="4" width="4" height="16"></rect>
+                        </svg>
+                    </button>
+                    <button id="sound-btn" class="icon-btn" title="Toggle Sound">
+                        <svg id="sound-on-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <svg id="sound-off-icon" style="display: none;" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- End Screen -->
+            <div id="end-screen" class="screen">
+                <h1 style="font-size: 2.5rem;">Session Over</h1>
+                <p id="score-label" class="subtitle">Great performance!</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Final Score</div>
+                        <div class="stat-value" id="final-score">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Best Streak</div>
+                        <div class="stat-value" id="final-streak">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Solved</div>
+                        <div class="stat-value" id="total-solved">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Accuracy</div>
+                        <div class="stat-value" id="final-accuracy">0%</div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="game.reset()">Play Again</button>
+                    <button class="btn" onclick="game.showHome()">Home</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="copyright">
+                © 2026 BrainBurst. All rights reserved.
+            </div>
+            <div class="dev-info">
+                <span class="dev-text">Developed by: <span class="dev-name">Geeth N. Sandaruwan</span></span>
+                <img src="profile%20picture.png" alt="Geeth N. Sandaruwan" class="profile-img">
+            </div>
+        </footer>
+    </div>
+
+    <!-- Pause Modal (Overlay) -->
+    <div id="pause-modal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 100; justify-content: center; align-items: center;">
+        <div class="card" style="max-width: 300px;">
+            <h2 style="margin-bottom: 2rem;">Game Paused</h2>
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;"
+                onclick="game.resume()">Resume</button>
+            <button class="btn" style="width: 100%;" onclick="game.showHome()">Exit to Home</button>
+        </div>
+    </div>
+
+    <script>
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            play(type) {
+                if (!this.enabled || !this.ctx) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                const now = this.ctx.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'wrong') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.3);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'tick') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(1000, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            }
+        }
+
+        const game = {
+            score: 0,
+            streak: 0,
+            bestStreak: 0,
+            timeLeft: 60,
+            correct: 0,
+            total: 0,
+            difficulty: 'easy',
+            currentAnswer: null,
+            timerId: null,
+            isPaused: false,
+            sounds: new SoundEngine(),
+
+            start(diff) {
+                this.sounds.init();
+                this.difficulty = diff;
+                this.score = 0;
+                this.streak = 0;
+                this.bestStreak = 0;
+                this.timeLeft = 60;
+                this.correct = 0;
+                this.total = 0;
+                this.isPaused = false;
+
+                this.updateUI();
+                this.nextProblem();
+                this.switchScreen('game-screen');
+                this.startTimer();
+
+                document.getElementById('answer-input').focus();
+            },
+
+            nextProblem() {
+                let max = 10;
+                if (this.difficulty === 'medium') max = 50;
+                if (this.difficulty === 'hard') max = 100;
+
+                const ops = ['+', '-', '*'];
+                const op = ops[Math.floor(Math.random() * ops.length)];
+                let n1 = Math.floor(Math.random() * max) + 1;
+                let n2 = Math.floor(Math.random() * max) + 1;
+
+                // For subtraction, ensure positive results
+                if (op === '-' && n1 < n2) [n1, n2] = [n2, n1];
+
+                // For multiplication, keep it simpler
+                if (op === '*' && this.difficulty === 'easy') { n1 = Math.min(n1, 10); n2 = Math.min(n2, 10); }
+
+                this.currentAnswer = eval(`${n1} ${op === '*' ? '*' : op} ${n2}`);
+                const displayOp = op === '*' ? '×' : op;
+                document.getElementById('problem-text').textContent = `${n1} ${displayOp} ${n2}`;
+                document.getElementById('answer-input').value = '';
+            },
+
+            checkAnswer() {
+                if (this.isPaused) return;
+
+                const input = document.getElementById('answer-input');
+                const val = parseInt(input.value);
+
+                if (isNaN(val)) return;
+
+                this.total++;
+                if (val === this.currentAnswer) {
+                    this.score += 10;
+                    this.streak++;
+                    this.correct++;
+                    if (this.streak % 5 === 0) this.score += 20; // Bonus
+                    if (this.streak > this.bestStreak) this.bestStreak = this.streak;
+
+                    this.flash('correct');
+                    this.sounds.play('correct');
+                } else {
+                    this.score = Math.max(0, this.score - 5);
+                    this.streak = 0;
+                    this.flash('wrong');
+                    this.sounds.play('wrong');
+                }
+
+                this.updateUI();
+                this.nextProblem();
+            },
+
+            startTimer() {
+                clearInterval(this.timerId);
+                this.timerId = setInterval(() => {
+                    if (!this.isPaused) {
+                        this.timeLeft--;
+                        this.updateTimerUI();
+                        if (this.timeLeft <= 0) this.end();
+                        if (this.timeLeft <= 5 && this.timeLeft > 0) this.sounds.play('tick');
+                    }
+                }, 1000);
+            },
+
+            updateTimerUI() {
+                const ring = document.getElementById('timer-display');
+                if (!ring) return;
+                const progress = (this.timeLeft / 60) * 100;
+                ring.style.setProperty('--timer-progress', `${progress}%`);
+                ring.setAttribute('data-time', this.timeLeft);
+
+                if (this.timeLeft <= 10) {
+                    ring.style.color = 'var(--error)';
+                } else {
+                    ring.style.color = 'white';
+                }
+            },
+
+            updateUI() {
+                document.getElementById('current-score').textContent = this.score;
+                const streakFire = document.getElementById('streak-fire');
+                const streakCount = document.getElementById('streak-count');
+
+                if (this.streak >= 3) {
+                    streakCount.textContent = this.streak;
+                    streakFire.classList.add('active');
+                } else {
+                    streakFire.classList.remove('active');
+                }
+            },
+
+            flash(type) {
+                const overlay = document.getElementById(`feedback-${type}`);
+                const card = document.getElementById('game-card');
+
+                overlay.style.opacity = '1';
+                setTimeout(() => overlay.style.opacity = '0', 300);
+
+                if (type === 'wrong') {
+                    card.classList.add('shake');
+                    setTimeout(() => card.classList.remove('shake'), 400);
+                }
+            },
+
+            switchScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const target = document.getElementById(id);
+                if (target) target.classList.add('active');
+            },
+
+            confirmBack() {
+                this.pause();
+                // Optionally add a custom prompt here, but the pause modal already has "Exit to Home"
+            },
+
+            pause() {
+                this.isPaused = true;
+                document.getElementById('pause-modal').style.display = 'flex';
+            },
+
+            resume() {
+                this.isPaused = false;
+                document.getElementById('pause-modal').style.display = 'none';
+                document.getElementById('answer-input').focus();
+            },
+
+            end() {
+                clearInterval(this.timerId);
+                this.switchScreen('end-screen');
+
+                document.getElementById('final-score').textContent = this.score;
+                document.getElementById('final-streak').textContent = this.bestStreak;
+                document.getElementById('total-solved').textContent = this.correct;
+
+                const accuracy = this.total === 0 ? 0 : Math.round((this.correct / this.total) * 100);
+                document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+                this.saveHighScore();
+                this.updateBestScore();
+            },
+
+            reset() {
+                this.start(this.difficulty);
+            },
+
+            showHome() {
+                clearInterval(this.timerId);
+                this.isPaused = false;
+                document.getElementById('pause-modal').style.display = 'none';
+                this.switchScreen('start-screen');
+                this.updateBestScore();
+            },
+
+            saveHighScore() {
+                const currentBest = localStorage.getItem('brainburst_best') || 0;
+                if (this.score > currentBest) {
+                    localStorage.setItem('brainburst_best', this.score);
+                }
+            },
+
+            updateBestScore() {
+                const best = localStorage.getItem('brainburst_best') || 0;
+                document.getElementById('best-score').textContent = best;
+            }
+        };
+
+        // Listeners
+        document.getElementById('answer-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') game.checkAnswer();
+        });
+
+        document.getElementById('pause-btn').addEventListener('click', () => game.pause());
+
+        document.getElementById('sound-btn').addEventListener('click', () => {
+            game.sounds.enabled = !game.sounds.enabled;
+            document.getElementById('sound-on-icon').style.display = game.sounds.enabled ? 'block' : 'none';
+            document.getElementById('sound-off-icon').style.display = game.sounds.enabled ? 'none' : 'block';
+        });
+
+        // Toggle sound if AudioContext needs user gesture (browsers policy)
+        window.addEventListener('click', () => {
+            if (game.sounds.ctx && game.sounds.ctx.state === 'suspended') {
+                game.sounds.ctx.resume();
+            }
+        }, { once: true });
+
+        // Initialize high score on load
+        game.updateBestScore();
+
+        // Intro sequence
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const intro = document.getElementById('intro-screen');
+                intro.classList.add('fade-out');
+            }, 3500);
+        });
+    </script>
+</body>
+
+</html>
